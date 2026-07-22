@@ -1,0 +1,21 @@
+module.exports = {
+  users: "users",
+  roles: "roles",
+  permissions: "permissions",
+  rolePermissions: "role_permissions",
+  projects: "projects",
+  projectMembers: "project_members",
+  tor: "tor",
+  torVersions: "tor_versions",
+  torComments: "tor_comments",
+  tasks: "tasks",
+  subtasks: "subtasks",
+  taskAssignments: "task_assignments",
+  comments: "comments",
+  attachments: "attachments",
+  milestones: "milestones",
+  labels: "labels",
+  taskLabels: "task_labels",
+  notifications: "notifications",
+  activityLogs: "activity_logs"
+};

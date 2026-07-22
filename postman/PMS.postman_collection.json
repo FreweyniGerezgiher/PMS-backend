@@ -1,0 +1,417 @@
+{
+  "info": {
+    "name": "PMS API (Repo-wide)",
+    "description": "Generated from this repo's Express routes.\n\nBase URL: {{baseUrl}}\nAPI v1 base: {{apiV1}}\n\nNotes:\n- If you keep DEV_BYPASS=true (default in .env.example), most auth+RBAC checks are bypassed via injected admin user context.\n- For realistic auth testing, set DEV_BYPASS=false and use the Auth requests to obtain {{accessToken}}.\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "apiV1", "value": "{{baseUrl}}/api/v1" },
+
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+
+    { "key": "adminEmail", "value": "admin@pms.local" },
+    { "key": "adminPassword", "value": "Admin@123" },
+
+    { "key": "verificationToken", "value": "" },
+    { "key": "resetToken", "value": "" },
+
+    { "key": "adminRoleId", "value": "" },
+    { "key": "managerRoleId", "value": "" },
+
+    { "key": "userId", "value": "1" },
+    { "key": "createdUserId", "value": "" },
+    { "key": "roleId", "value": "" },
+
+    { "key": "projectId", "value": "" },
+    { "key": "taskId", "value": "" },
+    { "key": "subtaskId", "value": "" },
+    { "key": "commentId", "value": "" },
+    { "key": "attachmentId", "value": "" },
+    { "key": "uploadedFilename", "value": "" },
+    { "key": "labelId", "value": "" },
+    { "key": "milestoneId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "torId", "value": "" },
+
+    { "key": "uploadFilePath", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /auth/register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{$randomFullName}}\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"User@12345\"\n}"
+            },
+            "url": "{{apiV1}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Register returns 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "if (json?.data?.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "if (json?.data?.refreshToken) pm.collectionVariables.set('refreshToken', json.data.refreshToken);",
+                  "if (json?.data?.verificationToken) pm.collectionVariables.set('verificationToken', json.data.verificationToken);",
+                  "if (json?.data?.user?.id) pm.collectionVariables.set('userId', String(json.data.user.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login (seed admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{apiV1}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json?.data?.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "if (json?.data?.refreshToken) pm.collectionVariables.set('refreshToken', json.data.refreshToken);",
+                  "if (json?.data?.user?.id) pm.collectionVariables.set('userId', String(json.data.user.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}" },
+            "url": "{{apiV1}}/auth/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Refresh is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json?.data?.accessToken) pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "if (json?.data?.refreshToken) pm.collectionVariables.set('refreshToken', json.data.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/forgot-password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\"\n}" },
+            "url": "{{apiV1}}/auth/forgot-password"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Forgot password is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json?.data?.resetToken) pm.collectionVariables.set('resetToken', json.data.resetToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/reset-password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"new_password\": \"Admin@123\"\n}" },
+            "url": "{{apiV1}}/auth/reset-password"
+          }
+        },
+        {
+          "name": "POST /auth/reset-password/:token (alias)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"new_password\": \"Admin@123\"\n}" },
+            "url": "{{apiV1}}/auth/reset-password/{{resetToken}}"
+          }
+        },
+        {
+          "name": "POST /auth/verify-email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{verificationToken}}\"\n}" },
+            "url": "{{apiV1}}/auth/verify-email"
+          }
+        },
+        {
+          "name": "GET /auth/verify/:token (alias)",
+          "request": {
+            "method": "GET",
+            "url": "{{apiV1}}/auth/verify/{{verificationToken}}"
+          }
+        },
+        {
+          "name": "POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "body": { "mode": "raw", "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}" },
+            "url": "{{apiV1}}/auth/logout"
+          }
+        },
+        {
+          "name": "DELETE /auth/logout-all",
+          "request": {
+            "method": "DELETE",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "url": "{{apiV1}}/auth/logout-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "RBAC Admin",
+      "item": [
+        {
+          "name": "GET /rbac/roles (also sets role IDs)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "url": "{{apiV1}}/rbac/roles"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const roles = json?.data || [];",
+                  "const admin = roles.find(r => r.name === 'admin');",
+                  "const manager = roles.find(r => r.name === 'manager');",
+                  "if (admin?.id) pm.collectionVariables.set('adminRoleId', String(admin.id));",
+                  "if (manager?.id) pm.collectionVariables.set('managerRoleId', String(manager.id));"
+                ]
+              }
+            }
+          ]
+        },
+        { "name": "POST /rbac/roles", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"qa\"\n}" }, "url": "{{apiV1}}/rbac/roles" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('roleId', String(json.data.id));"] } }] },
+        { "name": "PATCH /rbac/roles/:id", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"qa-updated\"\n}" }, "url": "{{apiV1}}/rbac/roles/{{roleId}}" } },
+        { "name": "DELETE /rbac/roles/:id", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/rbac/roles/{{roleId}}" } },
+        { "name": "GET /rbac/permissions", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/rbac/permissions" } },
+        { "name": "GET /rbac/roles/:id/permissions", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/rbac/roles/{{managerRoleId}}/permissions" } },
+        { "name": "PUT /rbac/roles/:id/permissions", "request": { "method": "PUT", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"permission_keys\": [\"project.view\", \"task.view\"]\n}" }, "url": "{{apiV1}}/rbac/roles/{{roleId}}/permissions" } }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        { "name": "GET /users/profile/me", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/users/profile/me" } },
+        { "name": "PATCH /users/profile/me", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Name\"\n}" }, "url": "{{apiV1}}/users/profile/me" } },
+        { "name": "POST /users/profile/avatar (upload)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "{{uploadFilePath}}" }] }, "url": "{{apiV1}}/users/profile/avatar" } },
+        { "name": "GET /users/profile/me/tasks", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/users/profile/me/tasks" } },
+        { "name": "GET /users/profile/me/projects", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/users/profile/me/projects" } },
+        { "name": "GET /users", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/users" } },
+        {
+          "name": "POST /users",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Created User\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"User@12345\",\n  \"role_id\": {{managerRoleId}},\n  \"status\": \"active\"\n}" },
+            "url": "{{apiV1}}/users"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('createdUserId', String(json.data.id));"] } }]
+        },
+        { "name": "GET /users/:id", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/users/{{createdUserId}}" } },
+        { "name": "PATCH /users/:id", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Renamed User\"\n}" }, "url": "{{apiV1}}/users/{{createdUserId}}" } },
+        { "name": "PATCH /users/:id/role", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"role_id\": {{managerRoleId}}\n}" }, "url": "{{apiV1}}/users/{{createdUserId}}/role" } },
+        { "name": "DELETE /users/:id", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/users/{{createdUserId}}" } }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "POST /projects (sets projectId)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Demo Project\",\n  \"description\": \"Created via Postman\",\n  \"status\": \"active\"\n}" },
+            "url": "{{apiV1}}/projects"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Project create returns 201', () => pm.response.to.have.status(201));", "const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('projectId', String(json.data.id));"] } }]
+        },
+        { "name": "GET /projects", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects" } },
+        { "name": "GET /projects/:id", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}" } },
+        { "name": "PATCH /projects/:id", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"description\": \"Updated description\"\n}" }, "url": "{{apiV1}}/projects/{{projectId}}" } },
+        { "name": "GET /projects/:id/dashboard", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}/dashboard" } },
+        { "name": "POST /projects/:id/members", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"user_id\": {{createdUserId}},\n  \"member_role\": \"developer\"\n}" }, "url": "{{apiV1}}/projects/{{projectId}}/members" } },
+        { "name": "DELETE /projects/:id/members/:userId", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}/members/{{createdUserId}}" } },
+        { "name": "DELETE /projects/:id (archive)", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}" } }
+      ]
+    },
+    {
+      "name": "TOR (Timeline aliases)",
+      "item": [
+        { "name": "POST /projects/:projectId/tor (sets torId)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"TOR - Demo\",\n  \"objectives\": \"Ship it\",\n  \"scope\": \"Core scope\",\n  \"deliverables\": \"Docs + code\",\n  \"timeline\": \"2 weeks\",\n  \"budget_estimate\": 1000\n}" }, "url": "{{apiV1}}/projects/{{projectId}}/tor" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('torId', String(json.data.id));"] } }] },
+        { "name": "GET /projects/:projectId/tor", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}/tor" } },
+        { "name": "PATCH /tor/:id", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"scope\": \"Updated scope\"\n}" }, "url": "{{apiV1}}/tor/{{torId}}" } },
+        { "name": "POST /tor/:id/file (upload)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "{{uploadFilePath}}" }] }, "url": "{{apiV1}}/tor/{{torId}}/file" } },
+        { "name": "POST /tor/:id/submit", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"comment\": \"Submitting\"\n}" }, "url": "{{apiV1}}/tor/{{torId}}/submit" } },
+        { "name": "POST /tor/:id/review", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"comment\": \"Reviewing\"\n}" }, "url": "{{apiV1}}/tor/{{torId}}/review" } },
+        { "name": "POST /tor/:id/request-revision", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"comment\": \"Needs changes\"\n}" }, "url": "{{apiV1}}/tor/{{torId}}/request-revision" } },
+        { "name": "POST /tor/:id/approve", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"comment\": \"Approved\"\n}" }, "url": "{{apiV1}}/tor/{{torId}}/approve" } },
+        { "name": "POST /tor/:id/reject", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"comment\": \"Rejected\"\n}" }, "url": "{{apiV1}}/tor/{{torId}}/reject" } },
+        { "name": "GET /tor/:id/versions", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/tor/{{torId}}/versions" } }
+      ]
+    },
+    {
+      "name": "Tasks (Timeline aliases)",
+      "item": [
+        { "name": "POST /projects/:projectId/tasks (sets taskId)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Demo Task\",\n  \"description\": \"From Postman\",\n  \"type\": \"task\",\n  \"status\": \"todo\",\n  \"priority\": \"medium\",\n  \"due_date\": null,\n  \"story_points\": null,\n  \"position\": 0\n}" }, "url": "{{apiV1}}/projects/{{projectId}}/tasks" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('taskId', String(json.data.id));"] } }] },
+        { "name": "GET /projects/:projectId/tasks", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}/tasks?status=todo" } },
+        { "name": "GET /projects/:projectId/tasks/kanban", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}/tasks/kanban" } },
+        { "name": "GET /projects/:projectId/tasks/calendar", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}/tasks/calendar" } },
+        { "name": "GET /tasks/:id", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/tasks/{{taskId}}" } },
+        { "name": "PATCH /tasks/:id", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"in_progress\"\n}" }, "url": "{{apiV1}}/tasks/{{taskId}}" } },
+        { "name": "POST /tasks/:id/subtasks (sets subtaskId)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Subtask 1\"\n}" }, "url": "{{apiV1}}/tasks/{{taskId}}/subtasks" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('subtaskId', String(json.data.id));"] } }] },
+        { "name": "PATCH /tasks/subtasks/:id", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"is_done\": true\n}" }, "url": "{{apiV1}}/tasks/subtasks/{{subtaskId}}" } },
+        { "name": "DELETE /tasks/subtasks/:id", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/tasks/subtasks/{{subtaskId}}" } },
+        { "name": "POST /tasks/:id/assignees", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"user_id\": {{userId}}\n}" }, "url": "{{apiV1}}/tasks/{{taskId}}/assignees" } },
+        { "name": "DELETE /tasks/:id/assignees/:userId", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/tasks/{{taskId}}/assignees/{{userId}}" } },
+        { "name": "DELETE /tasks/:id", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/tasks/{{taskId}}" } }
+      ]
+    },
+    {
+      "name": "Comments (Timeline aliases)",
+      "item": [
+        { "name": "POST /tasks/:taskId/comments (sets commentId)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"content\": \"First comment\",\n  \"parent_comment_id\": null\n}" }, "url": "{{apiV1}}/tasks/{{taskId}}/comments" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('commentId', String(json.data.id));"] } }] },
+        { "name": "GET /tasks/:taskId/comments", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/tasks/{{taskId}}/comments" } },
+        { "name": "PATCH /comments/:id", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"content\": \"Edited comment\"\n}" }, "url": "{{apiV1}}/comments/{{commentId}}" } },
+        { "name": "PATCH /tasks/:taskId/comments/:id (alias)", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"content\": \"Edited via alias\"\n}" }, "url": "{{apiV1}}/tasks/{{taskId}}/comments/{{commentId}}" } },
+        { "name": "DELETE /comments/:id", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/comments/{{commentId}}" } },
+        { "name": "DELETE /tasks/:taskId/comments/:id (alias)", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/tasks/{{taskId}}/comments/{{commentId}}" } }
+      ]
+    },
+    {
+      "name": "Attachments (Timeline aliases)",
+      "item": [
+        { "name": "POST /attachments (upload, sets attachmentId)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "body": { "mode": "formdata", "formdata": [{ "key": "task_id", "value": "{{taskId}}", "type": "text" }, { "key": "file", "type": "file", "src": "{{uploadFilePath}}" }] }, "url": "{{apiV1}}/attachments" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('attachmentId', String(json.data.id));"] } }] },
+        { "name": "POST /tasks/:taskId/attachments (upload alias)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "{{uploadFilePath}}" }] }, "url": "{{apiV1}}/tasks/{{taskId}}/attachments" } },
+        { "name": "POST /comments/:commentId/attachments (upload alias)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "{{uploadFilePath}}" }] }, "url": "{{apiV1}}/comments/{{commentId}}/attachments" } },
+        { "name": "GET /attachments/:id", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/attachments/{{attachmentId}}" } },
+        { "name": "DELETE /attachments/:id", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/attachments/{{attachmentId}}" } },
+        { "name": "GET /uploads/<filename> (static)", "request": { "method": "GET", "url": "{{baseUrl}}/uploads/{{uploadedFilename}}" } }
+      ]
+    },
+    {
+      "name": "Labels (Timeline aliases)",
+      "item": [
+        { "name": "POST /projects/:projectId/labels (sets labelId)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"project_id\": {{projectId}},\n  \"name\": \"Backend\",\n  \"color_hex\": \"#FF0000\"\n}" }, "url": "{{apiV1}}/projects/{{projectId}}/labels" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('labelId', String(json.data.id));"] } }] },
+        { "name": "GET /projects/:projectId/labels", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}/labels" } },
+        { "name": "PATCH /labels/:id", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Backend Team\"\n}" }, "url": "{{apiV1}}/labels/{{labelId}}" } },
+        { "name": "POST /tasks/:taskId/labels/:labelId", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/tasks/{{taskId}}/labels/{{labelId}}" } },
+        { "name": "DELETE /tasks/:taskId/labels/:labelId", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/tasks/{{taskId}}/labels/{{labelId}}" } },
+        { "name": "DELETE /labels/:id", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/labels/{{labelId}}" } }
+      ]
+    },
+    {
+      "name": "Milestones (Timeline aliases)",
+      "item": [
+        { "name": "POST /projects/:projectId/milestones (sets milestoneId)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Milestone 1\",\n  \"description\": \"First\",\n  \"due_date\": \"2030-01-01T00:00:00.000Z\"\n}" }, "url": "{{apiV1}}/projects/{{projectId}}/milestones" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('milestoneId', String(json.data.id));"] } }] },
+        { "name": "GET /projects/:projectId/milestones", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/projects/{{projectId}}/milestones" } },
+        { "name": "PATCH /milestones/:id", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"description\": \"Updated\"\n}" }, "url": "{{apiV1}}/milestones/{{milestoneId}}" } },
+        { "name": "PATCH /milestones/:id/achieve", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/milestones/{{milestoneId}}/achieve" } },
+        { "name": "DELETE /milestones/:id", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/milestones/{{milestoneId}}" } }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        { "name": "POST /notifications (sets notificationId)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"user_id\": {{userId}},\n  \"type\": \"info\",\n  \"title\": \"Hello\",\n  \"body\": \"Notification body\",\n  \"data\": {}\n}" }, "url": "{{apiV1}}/notifications" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const json = pm.response.json();", "if (json?.data?.id) pm.collectionVariables.set('notificationId', String(json.data.id));"] } }] },
+        { "name": "GET /notifications", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/notifications" } },
+        { "name": "GET /notifications/unread-count", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/notifications/unread-count" } },
+        { "name": "PATCH /notifications/:id/read", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/notifications/{{notificationId}}/read" } },
+        { "name": "PATCH /notifications/read-all", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/notifications/read-all" } }
+      ]
+    },
+    {
+      "name": "Activity Logs",
+      "item": [
+        { "name": "GET /activity-logs", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/activity-logs" } }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        { "name": "GET /reports/project-progress", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/reports/project-progress" } },
+        { "name": "GET /reports/task-completion", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/reports/task-completion" } },
+        { "name": "GET /reports/task-completion-rates", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/reports/task-completion-rates?start_date=2020-01-01&end_date=2030-01-01" } },
+        { "name": "GET /reports/tor-status", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/reports/tor-status" } },
+        { "name": "GET /reports/milestones", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/reports/milestones" } },
+        { "name": "GET /reports/project-progress/export", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/reports/project-progress/export?format=csv" } },
+        { "name": "GET /reports/task-completion/export", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/reports/task-completion/export?format=csv" } },
+        { "name": "GET /reports/tor-status/export", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/reports/tor-status/export?format=csv" } },
+        { "name": "GET /reports/milestones/export", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{apiV1}}/reports/milestones/export?format=csv" } }
+      ]
+    },
+    {
+      "name": "Profile Alias (Timeline)",
+      "item": [
+        { "name": "POST /profile/avatar (alias upload)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "{{uploadFilePath}}" }] }, "url": "{{apiV1}}/profile/avatar" } }
+      ]
+    }
+  ]
+}
